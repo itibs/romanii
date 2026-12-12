@@ -1,6 +1,7 @@
 /**
- * Format a duration given in seconds as hours, minutes, and seconds.
- * Hundredths stay visible so close times can still be compared.
+ * Format a duration given in seconds with h, m, and s.
+ * A zero hour or minute is left out. Seconds stay, including hundredths,
+ * so close times can still be compared.
  *
  * @param {number | string | null | undefined} totalSeconds
  * @returns {string}
@@ -19,5 +20,11 @@ export function formatDuration(totalSeconds) {
   const hours = Math.floor(rest / 60);
   const fraction = String(centiseconds).padStart(2, '0');
 
-  return `${sign}${hours}h ${minutes}m ${seconds}.${fraction}s`;
+  /** @type {string[]} */
+  const parts = [];
+  if (hours > 0) parts.push(`${hours}h`);
+  if (minutes > 0) parts.push(`${minutes}m`);
+  parts.push(`${seconds}.${fraction}s`);
+
+  return `${sign}${parts.join(' ')}`;
 }

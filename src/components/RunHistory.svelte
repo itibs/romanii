@@ -1,7 +1,7 @@
 <script>
     // @ts-nocheck
     import { runHistoryStore, deleteRun, clearRound, formatTimestamp } from '/src/lib/runHistory.js';
-    import { formatDuration } from '/src/lib/formatDuration.js';
+    import { durationColumns, formatDuration } from '/src/lib/formatDuration.js';
     import PerVerseChart from '/src/components/charts/PerVerseChart.svelte';
     import TotalTimeChart from '/src/components/charts/TotalTimeChart.svelte';
 
@@ -117,10 +117,16 @@
         selectedIds = new Set();
     }
 
-    function formatDelta(run) {
+    $: timeColumns = durationColumns(allRuns.map((run) => run.totalTime));
+    $: deltaColumns = durationColumns(
+        allRuns.slice(1).map((run) => run.totalTime - allRuns[0].totalTime)
+    );
+
+    function formatDelta(run, columns) {
         if (!run || !allRuns[0] || allRuns[0].id === run.id) return '';
-        const clock = formatDuration(run.totalTime - allRuns[0].totalTime);
-        const signed = clock.startsWith('-') || clock === formatDuration(0) ? clock : `+${clock}`;
+        const clock = formatDuration(run.totalTime - allRuns[0].totalTime, columns);
+        const zero = formatDuration(0, columns);
+        const signed = clock.startsWith('-') || clock === zero ? clock : `+${clock}`;
         return `(${signed} vs ultimul)`;
     }
 </script>
@@ -221,15 +227,15 @@
                                         {/if}
                                     </label>
                                 </td>
-                                <td>{formatTimestamp(run.timestamp)}{i === 0 ? ' (ultima)' : ''}</td>
-                                <td class="num">{formatDuration(run.totalTime)}</td>
+                                <td class="when">{formatTimestamp(run.timestamp)}{i === 0 ? ' (ultima)' : ''}</td>
+                                <td class="num">{formatDuration(run.totalTime, timeColumns)}</td>
                                 {#if hasWordCounts}
                                     <td class="num">{totalWpm(run) !== null ? totalWpm(run).toFixed(1) : '-'}</td>
                                 {/if}
                                 {#if showLeadInColumn}
                                     <td>{typeof run.untimedLeadIn === 'boolean' ? (run.untimedLeadIn ? 'da' : 'nu') : '—'}</td>
                                 {/if}
-                                <td class="delta">{formatDelta(run)}</td>
+                                <td class="delta">{formatDelta(run, deltaColumns)}</td>
                                 <td>
                                     {#if i !== 0}
                                         <button class="small" on:click={() => compareLatestVsRun(run.id)}>
@@ -265,7 +271,8 @@
 <style>
     .run-history {
         margin: 12px 0;
-        max-width: 780px;
+        max-width: 100%;
+        overflow-x: auto;
     }
     .header-button {
         background: none;
@@ -341,15 +348,21 @@
         border-bottom: 1px solid #e5e5e5;
         text-align: left;
     }
+    .runs-table td.when {
+        min-width: 11rem;
+    }
+    .runs-table td.num,
+    .runs-table td.delta {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+        white-space: pre;
+    }
     .runs-table td.num {
         text-align: right;
         font-variant-numeric: tabular-nums;
-        white-space: nowrap;
     }
     .runs-table td.delta {
         color: #666;
         font-size: 0.9em;
-        white-space: nowrap;
     }
     .runs-table tr.latest td {
         background: rgba(225, 87, 89, 0.06);

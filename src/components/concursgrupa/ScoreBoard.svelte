@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { shouldRefetchScores } from '/src/stores/scoresStore.js';
-	import { formatDuration } from '/src/lib/formatDuration.js';
+	import { durationColumns, formatDuration } from '/src/lib/formatDuration.js';
 	import Icon from '../Icon.svelte';
 
 	export let round = 'Runda1';
@@ -13,6 +13,8 @@
 	let scores = [];
 	let fetchedRound = '';
 	let mounted = false;
+
+	$: timeColumns = durationColumns(scores.map((/** @type {{ score: number }} */ score) => score.score));
 
 	async function fetchData() {
 		fetchedRound = round;
@@ -66,7 +68,7 @@
 					{/if}
 					{score.name}
 				</td>
-				<td>{formatDuration(score.score)}</td>
+				<td class="time">{formatDuration(score.score, timeColumns)}</td>
 			</tr>
 		{/each}
 
@@ -89,9 +91,10 @@
 		border: 1px solid #fff;
 		text-align: left;
 	}
-	.scoreboard td:last-child {
+	.scoreboard td.time {
 		text-align: right;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
+		white-space: pre;
 	}
 </style>

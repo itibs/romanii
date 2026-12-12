@@ -5,17 +5,23 @@ import { chapters, verseRefs } from '../data/verses_izbanda.js';
 import {
   flattenBook,
   wholeBookCompetitiveRound,
+  showAllChaptersChoice,
   wholeBookLabel,
   wholeBookRound,
   wholeBookScopeText
 } from './wholeBook.js';
 
 describe('wholeBookLabel', () => {
-  it('names a bible book and a psalm differently', () => {
-    assert.equal(wholeBookLabel('Evrei'), 'Toată cartea');
-    assert.equal(wholeBookLabel('Evrei', true), 'toată cartea');
-    assert.equal(wholeBookLabel('Psalmul 119'), 'Tot psalmul');
-    assert.equal(wholeBookLabel('Psalmul 119', true), 'tot psalmul');
+  it('names the chapters that are in the app, not the whole biblical book', () => {
+    assert.equal(wholeBookLabel('Evrei'), 'Toate capitolele');
+    assert.equal(wholeBookLabel('Evrei', true), 'toate capitolele');
+    assert.equal(wholeBookLabel('Psalmul 119'), 'Toate capitolele');
+  });
+
+  it('hides the choice when the book is a single chapter', () => {
+    assert.equal(showAllChaptersChoice([['doar']]), false);
+    assert.equal(showAllChaptersChoice([['a'], ['b']]), true);
+    assert.equal(showAllChaptersChoice([]), false);
   });
 });
 

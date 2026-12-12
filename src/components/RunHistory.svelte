@@ -1,6 +1,7 @@
 <script>
     // @ts-nocheck
     import { runHistoryStore, deleteRun, clearRound, formatTimestamp } from '/src/lib/runHistory.js';
+    import { formatDuration } from '/src/lib/formatDuration.js';
     import PerVerseChart from '/src/components/charts/PerVerseChart.svelte';
     import TotalTimeChart from '/src/components/charts/TotalTimeChart.svelte';
 
@@ -118,9 +119,9 @@
 
     function formatDelta(run) {
         if (!run || !allRuns[0] || allRuns[0].id === run.id) return '';
-        const diff = run.totalTime - allRuns[0].totalTime;
-        const sign = diff > 0 ? '+' : '';
-        return `(${sign}${diff.toFixed(2)}s vs ultimul)`;
+        const clock = formatDuration(run.totalTime - allRuns[0].totalTime);
+        const signed = clock.startsWith('-') || clock === formatDuration(0) ? clock : `+${clock}`;
+        return `(${signed} vs ultimul)`;
     }
 </script>
 
@@ -187,7 +188,7 @@
                         <tr>
                             <th></th>
                             <th>Data</th>
-                            <th>Total (s)</th>
+                            <th>Timp</th>
                             {#if hasWordCounts}
                                 <th>cuv/min</th>
                             {/if}
@@ -221,7 +222,7 @@
                                     </label>
                                 </td>
                                 <td>{formatTimestamp(run.timestamp)}{i === 0 ? ' (ultima)' : ''}</td>
-                                <td class="num">{run.totalTime.toFixed(2)}</td>
+                                <td class="num">{formatDuration(run.totalTime)}</td>
                                 {#if hasWordCounts}
                                     <td class="num">{totalWpm(run) !== null ? totalWpm(run).toFixed(1) : '-'}</td>
                                 {/if}
@@ -343,10 +344,12 @@
     .runs-table td.num {
         text-align: right;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
     .runs-table td.delta {
         color: #666;
         font-size: 0.9em;
+        white-space: nowrap;
     }
     .runs-table tr.latest td {
         background: rgba(225, 87, 89, 0.06);

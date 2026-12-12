@@ -1,5 +1,6 @@
 <script>
     // @ts-nocheck
+    import { formatDuration } from '/src/lib/formatDuration.js';
 
     /**
      * Renders the trend of total run time over time.
@@ -53,7 +54,7 @@
 
     const width = 720;
     const height = 240;
-    const margin = { top: 16, right: 16, bottom: 48, left: 56 };
+    const margin = { top: 16, right: 16, bottom: 48, left: 96 };
     $: innerW = width - margin.left - margin.right;
     $: innerH = height - margin.top - margin.bottom;
 
@@ -78,9 +79,7 @@
     }
 
     function fmtTick(v) {
-        if (v >= 100) return `${v.toFixed(0)}s`;
-        if (v >= 10) return `${v.toFixed(0)}s`;
-        return `${v.toFixed(1)}s`;
+        return formatDuration(v).replace(/\.00s$/, 's');
     }
 
     $: plotPoints = chrono.map((r, i) => ({
@@ -135,7 +134,7 @@
                     stroke="#fff"
                     stroke-width="1"
                 >
-                    <title>{fmtDate(p.timestamp)}: {p.totalTime.toFixed(2)}s</title>
+                    <title>{fmtDate(p.timestamp)}: {formatDuration(p.totalTime)}</title>
                 </circle>
             {/each}
 
@@ -160,7 +159,7 @@
                 class="axis-title"
                 text-anchor="middle"
                 transform="rotate(-90)"
-            >Secunde</text>
+            >Timp</text>
         </svg>
     </div>
 {/if}

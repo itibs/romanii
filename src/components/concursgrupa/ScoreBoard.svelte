@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { shouldRefetchScores } from '/src/stores/scoresStore.js';
+	import { formatDuration } from '/src/lib/formatDuration.js';
 	import Icon from '../Icon.svelte';
 
 	export let round = 'Runda1';
@@ -48,7 +49,7 @@
 		<tr>
 			<th>Loc</th>
 			<th>Nume</th>
-			<th>Scor (secunde)</th>
+			<th>Timp</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -65,7 +66,7 @@
 					{/if}
 					{score.name}
 				</td>
-				<td>{score.score}</td>
+				<td>{formatDuration(score.score)}</td>
 			</tr>
 		{/each}
 
@@ -90,5 +91,7 @@
 	}
 	.scoreboard td:last-child {
 		text-align: right;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 </style>

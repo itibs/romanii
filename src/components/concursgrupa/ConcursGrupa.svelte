@@ -7,6 +7,7 @@
 	import { saveRun, runHistoryStore } from '/src/lib/runHistory.js';
 	import { countWords } from '/src/lib/verseWords.js';
 	import { comparePace } from '/src/lib/recordComparison.js';
+	import { formatDuration } from '/src/lib/formatDuration.js';
 	import VersePaceFlash from '/src/components/VersePaceFlash.svelte';
 
 	export let round;
@@ -149,7 +150,7 @@
 {/if}
 <br><br>
 <div class="timer">
-	Timp: {elapsedTime} secunde
+	Timp: {formatDuration(elapsedTime)}
 </div>
 <br>
 <button on:click={reset}>Reset</button>

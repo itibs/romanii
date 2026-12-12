@@ -8,6 +8,7 @@
     import { saveRun, runHistoryStore } from '/src/lib/runHistory.js';
     import { countWords } from '/src/lib/verseWords.js';
     import { comparePace } from '/src/lib/recordComparison.js';
+    import { formatDuration } from '/src/lib/formatDuration.js';
     import VersePaceFlash from '/src/components/VersePaceFlash.svelte';
     import { listenForResetChapterShortcut, RESET_CHAPTER_SHORTCUT_HINT } from '/src/lib/resetChapterShortcut.js';
     import { portionLabel, wholeChapterNumber } from '/src/data/verses_izbanda.js';
@@ -533,7 +534,7 @@
             Versetul {chapterVerseLabels[verseIdx] || verseIdx + 1}
         {/if}
         {#if (rangeActive && rangeTimerOn) || (bookTimer && bookTimerOn)}
-            — {elapsedTime.toFixed(2)}s
+            — {formatDuration(elapsedTime)}
         {/if}
     </h3>
 {/if}
@@ -624,7 +625,7 @@
 {/if}
 {#if competitiveMode}
     <div class="timer">
-        Timp: {elapsedTime} secunde
+        Timp: {formatDuration(elapsedTime)}
     </div>
 {/if}
 {#if bookTimer}
@@ -632,7 +633,7 @@
         {#if !bookTimerOn}
             Timp: pornește când începi primul verset
         {:else}
-            Timp: {elapsedTime.toFixed(2)} secunde
+            Timp: {formatDuration(elapsedTime)}
             {#if verseIdx === chapterLength}
                 — parcurs încheiat
             {/if}
@@ -644,7 +645,7 @@
         {#if leadInPhase || !rangeTimerOn}
             Timp: pornește când începi versetul {rangeStartLabel}
         {:else}
-            Timp: {elapsedTime.toFixed(2)} secunde
+            Timp: {formatDuration(elapsedTime)}
             {#if verseIdx === rangeEndVerse}
                 — interval încheiat
             {/if}

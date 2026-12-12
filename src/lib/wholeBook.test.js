@@ -1,7 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { chapters as bible } from '../data/verses.js';
 import { chapters, verseRefs } from '../data/verses_izbanda.js';
-import { flattenBook, wholeBookLabel, wholeBookRound } from './wholeBook.js';
+import {
+  flattenBook,
+  wholeBookCompetitiveRound,
+  wholeBookLabel,
+  wholeBookRound,
+  wholeBookScopeText
+} from './wholeBook.js';
 
 describe('wholeBookLabel', () => {
   it('names a bible book and a psalm differently', () => {
@@ -13,8 +20,32 @@ describe('wholeBookLabel', () => {
 });
 
 describe('wholeBookRound', () => {
-  it('keeps a whole-book attempt apart from a chapter round', () => {
-    assert.equal(wholeBookRound('Romani'), 'carte:Romani');
+  const twelve = [['a', 'b'], ['c']];
+  const thirteen = twelve.concat([['d']]);
+
+  it('includes how many chapters and verses are in the book now', () => {
+    assert.equal(wholeBookRound('Evrei', twelve), 'carte:Evrei:2x3');
+    assert.equal(wholeBookCompetitiveRound('Evrei', twelve), 'homepage:Evrei:2x3:carte');
+    assert.equal(wholeBookScopeText(twelve), '2 capitole, 3 versete');
+  });
+
+  it('starts a new record when a chapter is added', () => {
+    assert.notEqual(wholeBookRound('Evrei', twelve), wholeBookRound('Evrei', thirteen));
+    assert.notEqual(
+      wholeBookCompetitiveRound('Evrei', twelve),
+      wholeBookCompetitiveRound('Evrei', thirteen)
+    );
+    assert.equal(wholeBookScopeText(thirteen), '3 capitole, 4 versete');
+  });
+
+  it('scopes Hebrews to the chapters included now', () => {
+    assert.equal(wholeBookScopeText(bible['Evrei']), '12 capitole, 278 de versete');
+    assert.equal(wholeBookCompetitiveRound('Evrei', bible['Evrei']), 'homepage:Evrei:12x278:carte');
+  });
+
+  it('counts twenty or more with de', () => {
+    const chapters = Array.from({ length: 12 }, () => Array.from({ length: 24 }, () => 'v'));
+    assert.equal(wholeBookScopeText(chapters), '12 capitole, 288 de versete');
   });
 });
 

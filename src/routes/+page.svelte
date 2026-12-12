@@ -2,7 +2,7 @@
     import SequentialTraining from '/src/components/SequentialTraining.svelte';
     import ScoreBoard from '/src/components/concursgrupa/ScoreBoard.svelte';
     import {chapters} from '/src/data/verses';
-    import {wholeBookLabel} from '/src/lib/wholeBook.js';
+    import {wholeBookCompetitiveRound, wholeBookLabel, wholeBookScopeText} from '/src/lib/wholeBook.js';
 
     let bookName = 'Evrei'
     let start = {
@@ -20,10 +20,10 @@
     let wholeBook = false;
 
     $: selectedRound = wholeBook
-        ? `homepage:${bookName}:carte`
+        ? wholeBookCompetitiveRound(bookName, chapters[bookName])
         : `homepage:${bookName}:${chapterIdx + 1}`;
     $: selectedChapterTitle = wholeBook
-        ? `${bookName} - ${wholeBookLabel(bookName, true)}`
+        ? `${bookName} - ${wholeBookLabel(bookName, true)} (${wholeBookScopeText(chapters[bookName])})`
         : `${bookName} ${chapterIdx + 1}`;
 
     function handleCompetitiveModeChange() {

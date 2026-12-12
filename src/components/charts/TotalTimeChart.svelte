@@ -54,7 +54,7 @@
 
     const width = 720;
     const height = 240;
-    const margin = { top: 16, right: 16, bottom: 48, left: 72 };
+    const margin = { top: 16, right: 16, bottom: 48, left: 96 };
     $: innerW = width - margin.left - margin.right;
     $: innerH = height - margin.top - margin.bottom;
 
@@ -79,8 +79,7 @@
     }
 
     function fmtTick(v) {
-        const clock = formatDuration(v);
-        return clock.endsWith('.00') ? clock.slice(0, -3) : clock;
+        return formatDuration(v).replace(/\.00s$/, 's');
     }
 
     $: plotPoints = chrono.map((r, i) => ({

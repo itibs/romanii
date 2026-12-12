@@ -92,5 +92,6 @@
 	.scoreboard td:last-child {
 		text-align: right;
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 </style>

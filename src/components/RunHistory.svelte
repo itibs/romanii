@@ -120,7 +120,7 @@
     function formatDelta(run) {
         if (!run || !allRuns[0] || allRuns[0].id === run.id) return '';
         const clock = formatDuration(run.totalTime - allRuns[0].totalTime);
-        const signed = clock.startsWith('-') || clock === '0:00:00.00' ? clock : `+${clock}`;
+        const signed = clock.startsWith('-') || clock === formatDuration(0) ? clock : `+${clock}`;
         return `(${signed} vs ultimul)`;
     }
 </script>
@@ -344,10 +344,12 @@
     .runs-table td.num {
         text-align: right;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
     .runs-table td.delta {
         color: #666;
         font-size: 0.9em;
+        white-space: nowrap;
     }
     .runs-table tr.latest td {
         background: rgba(225, 87, 89, 0.06);

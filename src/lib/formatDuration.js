@@ -1,5 +1,5 @@
 /**
- * Format a duration given in seconds as hours:minutes:seconds.
+ * Format a duration given in seconds as hours, minutes, and seconds.
  * Hundredths stay visible so close times can still be compared.
  *
  * @param {number | string | null | undefined} totalSeconds
@@ -17,7 +17,7 @@ export function formatDuration(totalSeconds) {
   rest = Math.floor(rest / 60);
   const minutes = rest % 60;
   const hours = Math.floor(rest / 60);
-  const pad = (/** @type {number} */ value) => String(value).padStart(2, '0');
+  const fraction = String(centiseconds).padStart(2, '0');
 
-  return `${sign}${hours}:${pad(minutes)}:${pad(seconds)}.${pad(centiseconds)}`;
+  return `${sign}${hours}h ${minutes}m ${seconds}.${fraction}s`;
 }

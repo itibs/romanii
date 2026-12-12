@@ -11,7 +11,7 @@
     import VersePaceFlash from '/src/components/VersePaceFlash.svelte';
     import { listenForResetChapterShortcut, RESET_CHAPTER_SHORTCUT_HINT } from '/src/lib/resetChapterShortcut.js';
     import { portionLabel, wholeChapterNumber } from '/src/data/verses_izbanda.js';
-    import { flattenBook, wholeBookLabel, wholeBookRound } from '/src/lib/wholeBook.js';
+    import { flattenBook, wholeBookLabel, wholeBookRound, wholeBookScopeText } from '/src/lib/wholeBook.js';
 
     export let bookName;
     export let chapters;
@@ -59,6 +59,8 @@
     let crtChapter = [];
     $: wholeTitle = wholeBookLabel(bookName);
     $: wholeHeading = wholeBookLabel(bookName, true);
+    $: wholeScopeText = wholeBookScopeText(chapters);
+    $: wholeRecordRound = wholeBookRound(bookName, chapters);
     $: showWholeBook = !!(chapters && chapters.length > 1);
     $: flatBook = flattenBook(chapters, verseRefs, !!useRollingSumVerseIdx);
     $: if (!showWholeBook && wholeBook) {
@@ -202,7 +204,7 @@
     $: rangeRound =
         'range:' + bookName + ':' + (wholeBook ? 'carte' : chapterIdx + 1) + ':' + start.verse + '-' + rangeEndVerse;
     $: chapterHistoryTitle = wholeBook
-        ? 'Istoric pentru ' + bookName + ' - ' + wholeHeading
+        ? 'Istoric pentru ' + bookName + ' - ' + wholeHeading + ' (' + wholeScopeText + ')'
         : chapterRefs
             ? 'Istoric pentru ' + bookName + ' ' + chapterRefs[0] + '–' + chapterRefs[chapterRefs.length - 1]
             : 'Istoric pentru ' + bookName + ' - Capitolul ' + currentChapterNumber;
@@ -340,7 +342,7 @@
             const times = splits.slice(0, expected);
             stopwatch.stop();
             const saved = saveRun({
-                round: wholeBookRound(bookName),
+                round: wholeRecordRound,
                 totalTime: times.reduce((sum, t) => sum + t, 0),
                 verseTimes: times,
                 verseLabels: chapterVerseLabels.slice(from),
@@ -613,12 +615,13 @@
     {:else if wholeBook}
         <p class="range-note">
             Scrii {wholeHeading} dintr-o dată. Cronometrul pornește când începi și ține tot parcursul, până la ultimul verset.
+            Recordul este pentru textul de acum ({wholeScopeText}). Un capitol adăugat mai târziu începe un record nou.
         </p>
     {/if}
 {/if}
 {#if wholeBook && competitiveMode}
     <p class="range-note">
-        Cronometrul ține {wholeHeading} și se oprește la ultimul verset, nu la fiecare capitol. Scorul se trimite la final.
+        Cronometrul ține {wholeHeading} și se oprește la ultimul verset, nu la fiecare capitol. Scorul se trimite la final și ține doar pentru textul de acum ({wholeScopeText}).
     </p>
 {/if}
 {#if competitiveMode}
@@ -666,7 +669,7 @@
 {/if}
 {#if bookTimer}
     <RunHistory
-        round={wholeBookRound(bookName)}
+        round={wholeRecordRound}
         title={chapterHistoryTitle}
         verseLabels={chapterVerseLabels}
         verseWordCounts={chapterVerseWordCounts}

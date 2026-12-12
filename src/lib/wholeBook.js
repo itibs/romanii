@@ -15,12 +15,70 @@ export function wholeBookLabel(bookName, lower = false) {
 }
 
 /**
- * Local history key for one timed pass through the whole book.
- * Competitive scores use the page's own round key instead.
- * @param {string} bookName
+ * How much of the book is in the app right now.
+ * A later chapter or verse must not compete with a record set on the shorter text.
+ * @param {string[][] | null | undefined} chapters
+ * @returns {{ chapters: number, verses: number }}
  */
-export function wholeBookRound(bookName) {
-  return 'carte:' + bookName;
+export function wholeBookScope(chapters) {
+  const list = chapters || [];
+  let verses = 0;
+  for (let i = 0; i < list.length; i++) {
+    verses += (list[i] && list[i].length) || 0;
+  }
+  return { chapters: list.length, verses };
+}
+
+/**
+ * @param {number} n
+ * @param {string} one
+ * @param {string} many
+ */
+function counted(n, one, many) {
+  if (n === 1) return '1 ' + one;
+  if (n >= 20) return n + ' de ' + many;
+  return n + ' ' + many;
+}
+
+/**
+ * @param {string[][] | null | undefined} chapters
+ */
+export function wholeBookScopeText(chapters) {
+  const scope = wholeBookScope(chapters);
+  return (
+    counted(scope.chapters, 'capitol', 'capitole') +
+    ', ' +
+    counted(scope.verses, 'verset', 'versete')
+  );
+}
+
+/**
+ * @param {string} bookName
+ * @param {string[][] | null | undefined} chapters
+ */
+function scopeKey(bookName, chapters) {
+  const scope = wholeBookScope(chapters);
+  return bookName + ':' + scope.chapters + 'x' + scope.verses;
+}
+
+/**
+ * Local history key for one timed pass through the whole book.
+ * The chapter and verse counts are part of the key, so adding a chapter
+ * starts a new record instead of racing the shorter text.
+ * @param {string} bookName
+ * @param {string[][] | null | undefined} chapters
+ */
+export function wholeBookRound(bookName, chapters) {
+  return 'carte:' + scopeKey(bookName, chapters);
+}
+
+/**
+ * Server leaderboard key for a competitive whole-book attempt.
+ * @param {string} bookName
+ * @param {string[][] | null | undefined} chapters
+ */
+export function wholeBookCompetitiveRound(bookName, chapters) {
+  return 'homepage:' + scopeKey(bookName, chapters) + ':carte';
 }
 
 /**

@@ -2,6 +2,7 @@
     import SequentialTraining from '/src/components/SequentialTraining.svelte';
     import ScoreBoard from '/src/components/concursgrupa/ScoreBoard.svelte';
     import {chapters} from '/src/data/verses';
+    import {wholeBookLabel} from '/src/lib/wholeBook.js';
 
     let bookName = 'Evrei'
     let start = {
@@ -16,9 +17,14 @@
     let competitionResetSignal = 0;
     let chapterIdx = start.chapter - 1;
     let hasChapterProgress = false;
+    let wholeBook = false;
 
-    $: selectedRound = `homepage:${bookName}:${chapterIdx + 1}`;
-    $: selectedChapterTitle = `${bookName} ${chapterIdx + 1}`;
+    $: selectedRound = wholeBook
+        ? `homepage:${bookName}:carte`
+        : `homepage:${bookName}:${chapterIdx + 1}`;
+    $: selectedChapterTitle = wholeBook
+        ? `${bookName} - ${wholeBookLabel(bookName, true)}`
+        : `${bookName} ${chapterIdx + 1}`;
 
     function handleCompetitiveModeChange() {
         if (competitiveMode) {
@@ -52,7 +58,7 @@
 <input id="competitiveMode" type="checkbox" bind:checked={competitiveMode} on:change={handleCompetitiveModeChange} />
 <br>
 {#if competitiveMode}
-    <p>Modul competitiv începe întotdeauna de la versetul 1 și permite trimiterea scorului la finalul capitolului.</p>
+    <p>Modul competitiv începe întotdeauna de la versetul 1 și permite trimiterea scorului la finalul {wholeBook ? 'cărții' : 'capitolului'}.</p>
     <label for="showVersePace">Compară cu recordul local după fiecare verset:</label>
     <input id="showVersePace" type="checkbox" bind:checked={showVersePace} />
     <br>
@@ -66,6 +72,7 @@
     chapters={chapters[bookName]}
     start={start}
     bind:chapterIdx
+    bind:wholeBook
     bind:hasProgress={hasChapterProgress}
     bind:competitiveMode
     showVersePace={showVersePace}

@@ -11,6 +11,7 @@
     import VersePaceFlash from '/src/components/VersePaceFlash.svelte';
     import { listenForResetChapterShortcut, RESET_CHAPTER_SHORTCUT_HINT } from '/src/lib/resetChapterShortcut.js';
     import { portionLabel, wholeChapterNumber } from '/src/data/verses_izbanda.js';
+    import { flattenBook, wholeBookLabel, wholeBookRound } from '/src/lib/wholeBook.js';
 
     export let bookName;
     export let chapters;
@@ -26,6 +27,8 @@
     export let round = '';
     export let competitionResetSignal = 0;
     export let hasProgress = false;
+    /** Virtual chapter: every verse of the book, one clock. */
+    export let wholeBook = false;
 
     export let start = {
         chapter: 1,
@@ -54,7 +57,18 @@
      * @type {string[]}
      */
     let crtChapter = [];
-    $: crtChapter = chapterIdx < chapters.length ? chapters[chapterIdx] : [];
+    $: wholeTitle = wholeBookLabel(bookName);
+    $: wholeHeading = wholeBookLabel(bookName, true);
+    $: showWholeBook = !!(chapters && chapters.length > 1);
+    $: flatBook = flattenBook(chapters, verseRefs, !!useRollingSumVerseIdx);
+    $: if (!showWholeBook && wholeBook) {
+        wholeBook = false;
+    }
+    $: crtChapter = wholeBook
+        ? flatBook.verses
+        : chapterIdx < chapters.length
+            ? chapters[chapterIdx]
+            : [];
 
     let verseIdx = Math.max(start.verse - 1, 0);
 
@@ -80,11 +94,16 @@
     let leadInCompleted = false;
     let rangeTimerOn = false;
     let rangeStopped = false;
+    let bookTimerOn = false;
 
     $: chapterLength = crtChapter.length;
     $: rangeActive = rangeTiming && !competitiveMode;
+    $: bookTimer = wholeBook && !competitiveMode && !rangeActive;
+    $: if (wholeBook && !rangeTiming && !competitiveMode && startVerseInput !== 1) {
+        startVerseInput = 1;
+    }
     $: {
-        const defaultsKey = bookName + ':' + chapterIdx + ':' + chapterLength;
+        const defaultsKey = bookName + ':' + (wholeBook ? 'carte' : chapterIdx) + ':' + chapterLength;
         if (chapterLength > 0 && defaultsKey !== endDefaultsFor) {
             endDefaultsFor = defaultsKey;
             endVerseInput = chapterLength;
@@ -92,21 +111,40 @@
     }
     $: rangeEndVerse = clampedRangeEnd(rangeActive, endVerseInput, start.verse, chapterLength);
     $: sessionLimit = rangeActive ? rangeEndVerse : chapterLength;
-    $: leadInInfo = computeLeadIn(
-        chapters,
-        chapterIdx,
-        crtChapter,
-        start.verse,
-        rollingSumVerseIdx,
-        !!useRollingSumVerseIdx,
-        displayRefs
-    );
+    $: leadInInfo = wholeBook
+        ? computeLeadIn(
+            [crtChapter],
+            0,
+            crtChapter,
+            start.verse,
+            0,
+            false,
+            chapterRefs ? [chapterRefs] : null
+        )
+        : computeLeadIn(
+            chapters,
+            chapterIdx,
+            crtChapter,
+            start.verse,
+            rollingSumVerseIdx,
+            !!useRollingSumVerseIdx,
+            displayRefs
+        );
     $: leadInText = leadInInfo ? leadInInfo.text : '';
     $: leadInLabel = leadInInfo ? leadInInfo.label : '';
     $: leadInKey = leadInInfo ? leadInInfo.label : '';
 
     const jumpToChapter = (/** @type {number} */ i) => () => {
+        wholeBook = false;
         chapterIdx = i;
+        resetChapter();
+    }
+
+    function selectWholeBook() {
+        wholeBook = true;
+        if (!rangeTiming) {
+            startVerseInput = 1;
+        }
         resetChapter();
     }
 
@@ -140,7 +178,11 @@
                   : null
           )
         : null;
-    $: chapterRefs = displayRefs && displayRefs[chapterIdx] ? displayRefs[chapterIdx] : null;
+    $: chapterRefs = wholeBook
+        ? flatBook.labels
+        : displayRefs && displayRefs[chapterIdx]
+            ? displayRefs[chapterIdx]
+            : null;
     $: currentChapterNumber =
         (verseRefs && verseRefs[chapterIdx] && wholeChapterNumber(verseRefs[chapterIdx])) ||
         String(chapterIdx + 1);
@@ -157,7 +199,22 @@
     $: chapterVerseWordCounts = crtChapter.map((v) => countWords(v));
     $: rangeStartLabel = chapterVerseLabels[start.verse - 1] || String(start.verse);
     $: rangeEndLabel = chapterVerseLabels[rangeEndVerse - 1] || String(rangeEndVerse);
-    $: rangeRound = 'range:' + bookName + ':' + (chapterIdx + 1) + ':' + start.verse + '-' + rangeEndVerse;
+    $: rangeRound =
+        'range:' + bookName + ':' + (wholeBook ? 'carte' : chapterIdx + 1) + ':' + start.verse + '-' + rangeEndVerse;
+    $: chapterHistoryTitle = wholeBook
+        ? 'Istoric pentru ' + bookName + ' - ' + wholeHeading
+        : chapterRefs
+            ? 'Istoric pentru ' + bookName + ' ' + chapterRefs[0] + '–' + chapterRefs[chapterRefs.length - 1]
+            : 'Istoric pentru ' + bookName + ' - Capitolul ' + currentChapterNumber;
+    $: resetLabel = rangeActive
+        ? 'Reia intervalul'
+        : wholeBook
+            ? wholeTitle === 'Tot psalmul'
+                ? 'Resetează psalmul'
+                : 'Resetează cartea'
+            : chapterRefs
+                ? 'Resetează porțiunea'
+                : 'Resetează capitolul';
     $: rangeVerseLabels = chapterVerseLabels.slice(start.verse - 1, rangeEndVerse);
     $: rangeVerseWordCounts = chapterVerseWordCounts.slice(start.verse - 1, rangeEndVerse);
     $: rangeHistoryTitle = chapterRefs
@@ -195,7 +252,7 @@
     $: {
         const key = [
             bookName,
-            chapterIdx,
+            wholeBook ? 'carte' : String(chapterIdx),
             rangeActive ? '1' : '0',
             start.verse,
             rangeActive ? rangeEndVerse : chapterLength,
@@ -275,6 +332,26 @@
         }
     }
 
+    $: if (bookTimer && bookTimerOn && timerStarted && verseIdx === crtChapter.length && !runSavedForThisAttempt) {
+        const from = Math.max(start.verse, 1) - 1;
+        const expected = crtChapter.length - from;
+        if (expected > 0 && splits.length >= expected) {
+            runSavedForThisAttempt = true;
+            const times = splits.slice(0, expected);
+            stopwatch.stop();
+            const saved = saveRun({
+                round: wholeBookRound(bookName),
+                totalTime: times.reduce((sum, t) => sum + t, 0),
+                verseTimes: times,
+                verseLabels: chapterVerseLabels.slice(from),
+                verseWordCounts: chapterVerseWordCounts.slice(from)
+            });
+            if (saved) {
+                lastSavedRunId = saved.id;
+            }
+        }
+    }
+
     /**
      * @param {boolean} active
      * @param {number} endInput
@@ -325,6 +402,7 @@
     function applySessionStart() {
         rangeTimerOn = false;
         rangeStopped = false;
+        bookTimerOn = false;
         stopwatch.reset();
         scoreResetSignal++;
         const nextIdx = Math.max(start.verse, 1) - 1;
@@ -347,6 +425,19 @@
         stopwatch.start();
     }
 
+    function handleBookActivity() {
+        if (!bookTimer || bookTimerOn || leadInPhase) return;
+        if (verseIdx < start.verse - 1 || verseIdx >= chapterLength) return;
+        bookTimerOn = true;
+        runSavedForThisAttempt = false;
+        stopwatch.start();
+    }
+
+    function handleTypingActivity() {
+        handleRangeActivity();
+        handleBookActivity();
+    }
+
     function handleVerseDone() {
         if (leadInPhase) {
             leadInPhase = false;
@@ -354,7 +445,11 @@
             discoveredVerseText = '';
             return;
         }
-        if (competitiveMode || (rangeActive && verseIdx >= start.verse - 1 && verseIdx < rangeEndVerse)) {
+        const timingThisVerse =
+            competitiveMode ||
+            (rangeActive && verseIdx >= start.verse - 1 && verseIdx < rangeEndVerse) ||
+            (bookTimer && bookTimerOn && verseIdx >= start.verse - 1 && verseIdx < crtChapter.length);
+        if (timingThisVerse) {
             const verseTime = stopwatch.split();
             if (competitiveMode && showVersePace && round) {
                 const currentTimes = [...(splits || []).slice(0, verseIdx), verseTime];
@@ -408,7 +503,9 @@
 
 <div bind:this={practiceAnchor}>
 <h2>
-    {#if chapterRefs}
+    {#if wholeBook}
+        {bookName} - {wholeHeading}
+    {:else if chapterRefs}
         {bookName} {chapterRefs[0]}–{chapterRefs[chapterRefs.length - 1]}
     {:else}
         {bookName} - Capitolul {currentChapterNumber}
@@ -430,12 +527,12 @@
 <br>
 {#if crtVerse && !leadInPhase && (rangeActive || chapterRefs)}
     <h3>
-        {#if chapterRefs}
-            {chapterRefs[verseIdx] || verseIdx + 1}
+        {#if chapterRefs && chapterRefs[verseIdx] && chapterRefs[verseIdx].indexOf(':') !== -1}
+            {chapterRefs[verseIdx]}
         {:else}
             Versetul {chapterVerseLabels[verseIdx] || verseIdx + 1}
         {/if}
-        {#if rangeActive && rangeTimerOn}
+        {#if (rangeActive && rangeTimerOn) || (bookTimer && bookTimerOn)}
             — {elapsedTime.toFixed(2)}s
         {/if}
     </h3>
@@ -446,9 +543,9 @@
             inputText={crtVerse}
             fnVerseDone={handleVerseDone}
             bind:discoveredText={discoveredVerseText}
-            disableNextButton={competitiveMode || (rangeActive && !leadInPhase)}
+            disableNextButton={competitiveMode || ((rangeActive || bookTimer) && !leadInPhase)}
             bind:reset={resetVersesInput}
-            onActivity={handleRangeActivity}
+            onActivity={handleTypingActivity}
         ></VersesInput>
     {/key}
 {/if}
@@ -461,29 +558,36 @@
         <tr>
         {#each chapters as chapter, i}
             <td>
-                <button on:click={jumpToChapter(i)}>
+                <button class:active={!wholeBook && chapterIdx === i} on:click={jumpToChapter(i)}>
                     {portionLabel(verseRefs && verseRefs[i], i + 1)}
                 </button>
             </td>
         {/each}
+        {#if showWholeBook}
+            <td class="whole-book-cell">
+                <button class:active={wholeBook} on:click={selectWholeBook}>{wholeTitle}</button>
+            </td>
+        {/if}
         </tr>
     </tbody>
 </table>
 {#if !competitiveMode}
-    <p>
-        {#if rangeTiming}De la versetul{:else}Începând cu versetul{/if}
-        <input class="verse-number" type="number" min="1" max={chapterLength || 1} bind:value={startVerseInput}>
-        {#if chapterRefs && chapterRefs[start.verse - 1]}
-            <span class="verse-ref">({chapterRefs[start.verse - 1]})</span>
-        {/if}
-        {#if rangeTiming}
-            până la versetul
-            <input class="verse-number" type="number" min="1" max={chapterLength || 1} bind:value={endVerseInput}>
-            {#if chapterRefs && chapterRefs[rangeEndVerse - 1]}
-                <span class="verse-ref">({chapterRefs[rangeEndVerse - 1]})</span>
+    {#if !wholeBook || rangeTiming}
+        <p>
+            {#if rangeTiming}De la versetul{:else}Începând cu versetul{/if}
+            <input class="verse-number" type="number" min="1" max={chapterLength || 1} bind:value={startVerseInput}>
+            {#if chapterRefs && chapterRefs[start.verse - 1]}
+                <span class="verse-ref">({chapterRefs[start.verse - 1]})</span>
             {/if}
-        {/if}
-    </p>
+            {#if rangeTiming}
+                până la versetul
+                <input class="verse-number" type="number" min="1" max={chapterLength || 1} bind:value={endVerseInput}>
+                {#if chapterRefs && chapterRefs[rangeEndVerse - 1]}
+                    <span class="verse-ref">({chapterRefs[rangeEndVerse - 1]})</span>
+                {/if}
+            {/if}
+        </p>
+    {/if}
     <label class="range-option">
         <input type="checkbox" bind:checked={rangeTiming}>
         Antrenament cronometrat pe interval
@@ -506,11 +610,32 @@
                 Versetul anterior nu intră în timp. Simulează doar cum ajungi la versetele pe care le exersezi.
             </p>
         {/if}
+    {:else if wholeBook}
+        <p class="range-note">
+            Scrii {wholeHeading} dintr-o dată. Cronometrul pornește când începi și ține tot parcursul, până la ultimul verset.
+        </p>
     {/if}
+{/if}
+{#if wholeBook && competitiveMode}
+    <p class="range-note">
+        Cronometrul ține {wholeHeading} și se oprește la ultimul verset, nu la fiecare capitol. Scorul se trimite la final.
+    </p>
 {/if}
 {#if competitiveMode}
     <div class="timer">
         Timp: {elapsedTime} secunde
+    </div>
+{/if}
+{#if bookTimer}
+    <div class="timer">
+        {#if !bookTimerOn}
+            Timp: pornește când începi primul verset
+        {:else}
+            Timp: {elapsedTime.toFixed(2)} secunde
+            {#if verseIdx === chapterLength}
+                — parcurs încheiat
+            {/if}
+        {/if}
     </div>
 {/if}
 {#if rangeActive}
@@ -531,9 +656,18 @@
 {#if competitiveMode && round}
     <RunHistory
         round={round}
-        title={chapterRefs
-            ? `Istoric pentru ${bookName} ${chapterRefs[0]}–${chapterRefs[chapterRefs.length - 1]}`
-            : `Istoric pentru ${bookName} - Capitolul ${currentChapterNumber}`}
+        title={chapterHistoryTitle}
+        verseLabels={chapterVerseLabels}
+        verseWordCounts={chapterVerseWordCounts}
+        highlightRunId={lastSavedRunId}
+        enableTrain={true}
+        on:train={handleChartTrain}
+    />
+{/if}
+{#if bookTimer}
+    <RunHistory
+        round={wholeBookRound(bookName)}
+        title={chapterHistoryTitle}
         verseLabels={chapterVerseLabels}
         verseWordCounts={chapterVerseWordCounts}
         highlightRunId={lastSavedRunId}
@@ -552,14 +686,21 @@
         on:train={handleChartTrain}
     />
 {/if}
-<button on:click={jumpToChapter(chapterIdx)} title={RESET_CHAPTER_SHORTCUT_HINT}>
-    {rangeActive ? 'Reia intervalul' : chapterRefs ? 'Resetează porțiunea' : 'Resetează capitolul'}
+<button on:click={resetChapter} title={RESET_CHAPTER_SHORTCUT_HINT}>
+    {resetLabel}
 </button>
 ({RESET_CHAPTER_SHORTCUT_HINT})
 
 <style>
     .verse-number {
         width: 4.5rem;
+    }
+    .whole-book-cell {
+        padding-left: 0.75rem;
+    }
+    button.active {
+        font-weight: 700;
+        box-shadow: inset 0 0 0 2px currentColor;
     }
     .verse-ref {
         color: #555;

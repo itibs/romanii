@@ -11,7 +11,7 @@
     import VersePaceFlash from '/src/components/VersePaceFlash.svelte';
     import { listenForResetChapterShortcut, RESET_CHAPTER_SHORTCUT_HINT } from '/src/lib/resetChapterShortcut.js';
     import { portionLabel, wholeChapterNumber } from '/src/data/verses_izbanda.js';
-    import { flattenBook, wholeBookLabel, wholeBookRound, wholeBookScopeText } from '/src/lib/wholeBook.js';
+    import { flattenBook, showAllChaptersChoice, wholeBookLabel, wholeBookRound, wholeBookScopeText } from '/src/lib/wholeBook.js';
 
     export let bookName;
     export let chapters;
@@ -61,7 +61,7 @@
     $: wholeHeading = wholeBookLabel(bookName, true);
     $: wholeScopeText = wholeBookScopeText(chapters);
     $: wholeRecordRound = wholeBookRound(bookName, chapters);
-    $: showWholeBook = !!(chapters && chapters.length > 1);
+    $: showWholeBook = showAllChaptersChoice(chapters);
     $: flatBook = flattenBook(chapters, verseRefs, !!useRollingSumVerseIdx);
     $: if (!showWholeBook && wholeBook) {
         wholeBook = false;
@@ -211,9 +211,7 @@
     $: resetLabel = rangeActive
         ? 'Reia intervalul'
         : wholeBook
-            ? wholeTitle === 'Tot psalmul'
-                ? 'Resetează psalmul'
-                : 'Resetează cartea'
+            ? 'Resetează capitolele'
             : chapterRefs
                 ? 'Resetează porțiunea'
                 : 'Resetează capitolul';

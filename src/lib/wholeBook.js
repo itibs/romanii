@@ -8,10 +8,17 @@
  * @param {string} bookName
  * @param {boolean} [lower]
  */
-export function wholeBookLabel(bookName, lower = false) {
-  const label = /psalm/i.test(bookName || '') ? 'Tot psalmul' : 'Toată cartea';
-  if (!lower) return label;
-  return label.charAt(0).toLowerCase() + label.slice(1);
+/**
+ * The passage is every chapter currently in the app, not the chapters still missing.
+ * Hidden when the book has a single chapter, because that chapter is the same passage.
+ * @param {string[][] | null | undefined} chapters
+ */
+export function showAllChaptersChoice(chapters) {
+  return !!(chapters && chapters.length > 1);
+}
+
+export function wholeBookLabel(_bookName, lower = false) {
+  return lower ? 'toate capitolele' : 'Toate capitolele';
 }
 
 /**

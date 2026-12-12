@@ -58,7 +58,7 @@
 <input id="competitiveMode" type="checkbox" bind:checked={competitiveMode} on:change={handleCompetitiveModeChange} />
 <br>
 {#if competitiveMode}
-    <p>Modul competitiv începe întotdeauna de la versetul 1 și permite trimiterea scorului la finalul {wholeBook ? 'cărții' : 'capitolului'}.</p>
+    <p>Modul competitiv începe întotdeauna de la versetul 1 și permite trimiterea scorului la finalul {wholeBook ? 'capitolelor' : 'capitolului'}.</p>
     <label for="showVersePace">Compară cu recordul local după fiecare verset:</label>
     <input id="showVersePace" type="checkbox" bind:checked={showVersePace} />
     <br>

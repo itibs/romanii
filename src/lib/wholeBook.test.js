@@ -45,8 +45,8 @@ describe('wholeBookRound', () => {
   });
 
   it('scopes Hebrews to the chapters included now', () => {
-    assert.equal(wholeBookScopeText(bible['Evrei']), '12 capitole, 278 de versete');
-    assert.equal(wholeBookCompetitiveRound('Evrei', bible['Evrei']), 'homepage:Evrei:12x278:carte');
+    assert.equal(wholeBookScopeText(bible['Evrei']), '13 capitole, 303 de versete');
+    assert.equal(wholeBookCompetitiveRound('Evrei', bible['Evrei']), 'homepage:Evrei:13x303:carte');
   });
 
   it('counts twenty or more with de', () => {

@@ -1082,6 +1082,32 @@ export const chapters = {
             "Cuvintele acestea, „încă o dată”, arată că schimbarea lucrurilor clătinate, adică a lucrurilor făcute, este făcută tocmai ca să rămână lucrurile care nu se clatină.",
             "Fiindcă am primit dar o împărăţie care nu se poate clătina, să ne arătăm mulţumitori şi să aducem astfel lui Dumnezeu o închinare plăcută, cu evlavie şi cu frică,",
             "fiindcă Dumnezeul nostru este „un foc mistuitor”."
+        ], [
+            "Stăruiţi în dragostea frăţească.",
+            "Să nu daţi uitării primirea de oaspeţi, căci unii, prin ea, au găzduit, fără să ştie, pe îngeri.",
+            "Aduceţi-vă aminte de cei ce sunt în lanţuri, ca şi cum aţi fi şi voi legaţi cu ei; de cei chinuiţi, ca unii care şi voi sunteţi în trup.",
+            "Căsătoria să fie ţinută în toată cinstea şi patul să fie nespurcat, căci Dumnezeu va judeca pe curvari şi pe preacurvari.",
+            "Să nu fiţi iubitori de bani. Mulţumiţi-vă cu ce aveţi, căci El Însuşi a zis: „Nicidecum n-am să te las, cu niciun chip nu te voi părăsi.”",
+            "Aşa că putem zice plini de încredere: „Domnul este ajutorul meu, nu mă voi teme. Ce mi-ar putea face omul?”",
+            "Aduceţi-vă aminte de mai-marii voştri care v-au vestit Cuvântul lui Dumnezeu; uitaţi-vă cu băgare de seamă la sfârşitul felului lor de vieţuire şi urmaţi-le credinţa!",
+            "Isus Hristos este acelaşi ieri şi azi şi în veci!",
+            "Să nu vă lăsaţi amăgiţi de orice fel de învăţături străine, căci este bine ca inima să fie întărită prin har, nu prin mâncăruri, care n-au slujit la nimic celor ce le-au păzit.",
+            "Noi avem un altar din care n-au drept să mănânce cei ce fac slujbă în cort.",
+            "În adevăr, trupurile dobitoacelor al căror sânge este adus de marele preot în Locul Preasfânt, pentru păcat, „sunt arse de tot afară din tabără”.",
+            "De aceea şi Isus, ca să sfinţească norodul cu însuşi sângele Său, a pătimit dincolo de poartă.",
+            "Să ieşim dar afară din tabără la El şi să suferim ocara Lui.",
+            "Căci noi n-avem aici o cetate stătătoare, ci suntem în căutarea celei viitoare.",
+            "Prin El, să aducem totdeauna lui Dumnezeu o jertfă de laudă, adică rodul buzelor care mărturisesc Numele Lui.",
+            "Şi să nu daţi uitării binefacerea şi dărnicia, căci lui Dumnezeu jertfe ca acestea Îi plac.",
+            "Ascultaţi de mai-marii voştri şi fiţi-le supuşi, căci ei priveghează asupra sufletelor voastre ca unii care au să dea socoteală de ele, pentru ca să poată face lucrul acesta cu bucurie, nu suspinând, căci aşa ceva nu v-ar fi de niciun folos.",
+            "Rugaţi-vă pentru noi, căci suntem încredinţaţi că avem un cuget bun, dorind să ne purtăm bine în toate lucrurile.",
+            "Mai ales vă rog cu stăruinţă să faceţi lucrul acesta, ca să vă fiu înapoiat mai curând.",
+            "Dumnezeul păcii, care, prin sângele legământului celui veşnic, a sculat din morţi pe Domnul nostru Isus, marele Păstor al oilor,",
+            "să vă facă desăvârşiţi în orice lucru bun, ca să faceţi voia Lui şi să lucreze în noi ce-I este plăcut, prin Isus Hristos. A Lui să fie slava în vecii vecilor! Amin.",
+            "Vă rog, fraţilor, să primiţi bine acest cuvânt de sfătuire, căci v-am scris pe scurt.",
+            "Să ştiţi că fratelui Timotei i s-a dat drumul. Dacă vine curând, voi veni împreună cu el să vă văd.",
+            "Spuneţi sănătate tuturor mai-marilor voştri şi tuturor sfinţilor. Cei din Italia vă trimit sănătate.",
+            "Harul să fie cu voi cu toţi! Amin."
         ]
     ]
 }

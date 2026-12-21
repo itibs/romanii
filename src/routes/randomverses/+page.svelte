@@ -4,7 +4,7 @@
 
 	let bookName = 'Evrei';
 	let start = {
-		chapter: 12,
+		chapter: 13,
 		verse: 1
 	};
 	let bookEntries = Object.entries(chapters);

@@ -1,6 +1,6 @@
 <script>
     // @ts-nocheck
-    import { formatDuration } from '/src/lib/formatDuration.js';
+    import { durationColumns, formatDuration } from '/src/lib/formatDuration.js';
 
     /**
      * Renders the trend of total run time over time.
@@ -54,7 +54,7 @@
 
     const width = 720;
     const height = 240;
-    const margin = { top: 16, right: 16, bottom: 48, left: 96 };
+    const margin = { top: 16, right: 28, bottom: 48, left: 112 };
     $: innerW = width - margin.left - margin.right;
     $: innerH = height - margin.top - margin.bottom;
 
@@ -78,8 +78,12 @@
         }
     }
 
-    function fmtTick(v) {
-        return formatDuration(v).replace(/\.00s$/, 's');
+    $: tickColumns = durationColumns(yTicks);
+    $: dropTickFraction = yTicks.every((t) => formatDuration(t, tickColumns).endsWith('.00s'));
+
+    function fmtTick(v, columns, dropFraction) {
+        const text = formatDuration(v, columns);
+        return dropFraction ? text.replace(/\.00s$/, 's') : text;
     }
 
     $: plotPoints = chrono.map((r, i) => ({
@@ -114,8 +118,8 @@
                     y2={yPos(t)}
                     class="grid"
                 />
-                <text x={margin.left - 6} y={yPos(t)} class="tick" text-anchor="end" dominant-baseline="middle">
-                    {fmtTick(t)}
+                <text x={margin.left - 6} y={yPos(t)} class="tick time" text-anchor="end" dominant-baseline="middle">
+                    {fmtTick(t, tickColumns, dropTickFraction)}
                 </text>
             {/each}
 
@@ -186,6 +190,10 @@
     .tick {
         fill: #555;
         font-size: 11px;
+    }
+    .tick.time {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+        white-space: pre;
     }
     .axis-title {
         fill: #444;
